@@ -6,14 +6,14 @@
 
 A small full-stack app for working with a stack of signed 64-bit integers:
 
-- a **Quarkus (Java 25) API** that owns the stack, in `api/`
+- a **Quarkus (Java 21) API** that owns the stack, in `api/`
 - a **React UI** (Vite + Tailwind CSS) that shows the stack visually and lets a user operate it, in `ui/`
 
 The starter code gives you project setup, a run script and a bare screen. **Most of the work is yours to write.** The starter code is not guaranteed to be correct: if something you didn't write misbehaves, finding and fixing it is part of the task.
 
 ## Prerequisites
 
-- JDK 25 or newer
+- JDK 21 or newer
 - (Maven is not needed: the project ships with the Maven wrapper `api/mvnw`)
 - Node.js 20+
 

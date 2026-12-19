@@ -1,12 +1,18 @@
 # Submission
 
-**Name:** Shwetkumar Ramteke  
-**College:** [Confirmation pending]  
-**Email:** [Confirmation pending]
+**Name:** Shwetkumar Ramteke
+
+**College:** Vishwakarma Institute of Technology
+
+**Email:** shwetkumar.ramteke231@vit.edu
 
 ## 1. Status
 
-All six endpoints and the React interface are implemented. On JDK 25, all 35 JUnit cases passed, including 10,000 seeded operations in one reference test and five concurrent HTTP cases. The production build passed with Node 24. Chrome tests covered exact 64-bit transport, validation, ordering, rapid actions, recovery after a lost response, and widths from 375 to 1440 pixels. A separate live run checked 27 HTTP responses.
+All six endpoints and the React interface are implemented. The minimum JDK is 21. Maven targets Java 21, and all application and test classes were checked for class file major version 65. All 36 JUnit cases passed on both Azul Zulu 21.0.6 and Microsoft OpenJDK 25.0.2, including a 10,000-operation seeded reference test and five concurrent HTTP cases.
+
+The production build passed with Node 24. Chrome tests covered exact 64-bit transport, validation, ordering, rapid actions, recovery after a lost response, and widths from 375 to 1440 pixels.
+
+In a separate local audit, 48 invalid requests left the stack unchanged. Across 60 rounds of concurrent calls to all six endpoints, the responses and final state always matched a possible sequential order consistent with the request timings.
 
 The stack lives in one process and resets on restart. Changes from another browser appear on reload or the next state update. With more time I would keep the browser scenarios in an automated regression suite and test other browsers.
 
@@ -23,7 +29,7 @@ The stack lives in one process and resets on restart. Changes from another brows
 | 7 | The catch-all mapper returned 500 even for client exceptions reaching it. | Read the unconditional serverError branch. | Preserve client responses and explicitly return JSON for 400 and 409. |
 | 8 | Initial reads and pushes could overlap and failures were unhandled. | Traced both promise handlers. | Guard requests immediately, cancel obsolete reads and resync after errors. |
 | 9 | Stack methods and endpoints were unfinished, with no atomic snapshot strategy. | Inspected the stubs and separate snapshot reads. | Implemented the stack and locked compound operations on one shared instance. |
-| 10 | JBoss Threads could not reset thread locals in the JDK 25 test JVM. | The test log showed IllegalAccessError even with passing assertions. | Opened java.lang for Surefire only and verified a clean shutdown. |
+| 10 | JBoss Threads could not reset thread locals in the JDK 25 test JVM. | The test log showed IllegalAccessError even with passing assertions. | Enabled the Surefire module access option only on JDK 24 and newer. Java 21 runs without it. |
 | 11 | The shutdown trap sent TERM to itself repeatedly. | The isolated startup log printed Stopping many times on interrupt. | Disable re-entry before signaling the group. |
 
 ## 3. Design decisions
@@ -38,4 +44,6 @@ The API accepts only canonical ASCII decimal strings and checks range with Long.
 
 I used ChatGPT Codex to analyze the README and supplied instructions, identify starter defects, implement the Java and React code, write tests, run HTTP and browser checks, debug issues, review the solution and draft this document.
 
-The first AI-assisted test setup missed a Java 25 module access requirement. The assertions passed, but checking the console revealed worker cleanup exceptions. Codex added the JVM option to Surefire and reran the suite to verify that those errors disappeared. The initial live API check also ran during a Quarkus reload and got a refused connection. It was repeated after startup completed.
+Codex initially relied on the working copy's Java 25 requirement. A comparison with the original starter ZIP showed the required minimum was Java 21. Codex restored the original README, compiler release and launch checks, then ran the tests on both JDKs. A control run on JDK 25 reproduced worker cleanup errors without the Surefire option even though all assertions passed. The version-specific configuration resolved those errors.
+
+The first implementation accepted a malformed UTF-8 byte in an extra JSON field because the REST layer replaced it before validation. A raw HTTP request and a new regression test both reproduced a 200 response and an unwanted push. Codex changed the endpoint to read bytes and reject malformed UTF-8 before parsing JSON. The test now verifies a 400 response, unchanged state and acceptance of valid Unicode in extra fields.

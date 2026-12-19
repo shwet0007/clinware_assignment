@@ -9,12 +9,12 @@ MVN="$ROOT/api/mvnw"
 
 # --- prerequisite checks -------------------------------------------------
 if ! command -v java >/dev/null 2>&1; then
-  echo "Java not found. Install JDK 25 or newer." >&2
+  echo "Java not found. Install JDK 21 or newer." >&2
   exit 1
 fi
 JAVA_MAJOR="$(java -version 2>&1 | awk -F'"' '/version/ {split($2, v, "."); print v[1]; exit}')"
-if [ "${JAVA_MAJOR:-0}" -lt 25 ]; then
-  echo "Java $JAVA_MAJOR found, but JDK 25 or newer is required." >&2
+if [ "${JAVA_MAJOR:-0}" -lt 21 ]; then
+  echo "Java $JAVA_MAJOR found, but JDK 21 or newer is required." >&2
   exit 1
 fi
 if ! command -v npm >/dev/null 2>&1; then

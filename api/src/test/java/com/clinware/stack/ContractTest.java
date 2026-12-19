@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -116,6 +117,19 @@ class ContractTest {
         for (String token : List.of("null", "42", "0", "-1", "1.5", "true", "false", "[]", "{}", "[\"42\"]")) {
             invalid("{\"value\":" + token + "}");
         }
+    }
+
+    @Test
+    void malformedUtf8CannotBeReplacedSilently() {
+        JsonNode before = push("7");
+        byte[] body = "{\"value\":\"42\",\"other\":\"x\"}".getBytes(StandardCharsets.UTF_8);
+        body[body.length - 3] = (byte) 0xff;
+        Response response = given().contentType("application/json").body(body).post(BASE + "/push");
+        assertEquals("INVALID_VALUE", read(response, 400).required("error").textValue());
+        assertEquals(before, state());
+
+        // Valid Unicode in an unrelated field must still be accepted.
+        assertEquals("42", read(submit("{\"value\":\"42\",\"other\":\"✓\"}"), 200).get("top").textValue());
     }
 
     @Test

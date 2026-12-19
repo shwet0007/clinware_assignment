@@ -32,7 +32,7 @@ public class StackResource {
 
     @POST
     @Path("/push")
-    public Response push(String body) {
+    public Response push(byte[] body) {
         Long value = PushRequest.parse(mapper, body);
         if (value == null) {
             return Response.status(400).entity(new Failure("INVALID_VALUE",
